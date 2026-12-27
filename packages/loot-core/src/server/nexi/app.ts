@@ -13,6 +13,7 @@ import type {
   NexiReceiptEntity,
   NexiStatus,
   NexiWarranty,
+  ReceiptUpload,
 } from '#types/models';
 
 import { matchReceipts, MAX_DAYS_AFTER_WITH_NAME } from './match-receipts';
@@ -32,6 +33,9 @@ export type NexiHandlers = {
   'nexi-annotations-get': typeof getAnnotations;
   'nexi-item-type-set': typeof setItemType;
   'nexi-warranty-set': typeof setWarranty;
+  'nexi-receipt-upload': typeof uploadReceipt;
+  'nexi-receipt-delete': typeof deleteReceipt;
+  'nexi-attachment-get': typeof getAttachment;
 };
 
 export const app = createApp<NexiHandlers>();
@@ -45,6 +49,9 @@ app.method('nexi-receipts-get', getReceipts);
 app.method('nexi-annotations-get', getAnnotations);
 app.method('nexi-item-type-set', setItemType);
 app.method('nexi-warranty-set', setWarranty);
+app.method('nexi-receipt-upload', uploadReceipt);
+app.method('nexi-receipt-delete', deleteReceipt);
+app.method('nexi-attachment-get', getAttachment);
 
 async function postNexi<T>(path: string, body = {}): Promise<NexiResult<T>> {
   const userToken = await asyncStorage.getItem('user-token');
@@ -137,6 +144,23 @@ async function setWarranty(
   args: Omit<NexiWarranty, 'years'> & { years: number | null },
 ) {
   return postNexi<NexiAnnotations>('/warranty', args);
+}
+
+async function uploadReceipt(upload: ReceiptUpload) {
+  const result = await postNexi<{ id: string }>('/upload', upload);
+  // Replacing a receipt doesn't change the version
+  downloaded = null;
+  return result;
+}
+
+async function deleteReceipt({ receiptId }: { receiptId: string }) {
+  const result = await postNexi<object>('/upload-delete', { receiptId });
+  downloaded = null;
+  return result;
+}
+
+async function getAttachment({ receiptId }: { receiptId: string }) {
+  return postNexi<{ content: string }>('/attachment', { receiptId });
 }
 
 type TransactionRow = {

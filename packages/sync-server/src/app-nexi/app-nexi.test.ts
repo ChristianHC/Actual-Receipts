@@ -183,6 +183,63 @@ describe('app-nexi', () => {
     ]);
   });
 
+  it('keeps uploaded receipts when Nexi is disconnected', async () => {
+    const content = Buffer.from('%PDF-1.4 test').toString('base64');
+    const upload = {
+      store: ' Zalando ',
+      date: '2026-12-24',
+      total: 49400,
+      fileName: 'order.pdf',
+      content,
+    };
+    const { body } = await post('/upload', upload);
+    const receiptId = body.data.id;
+    // Again, with a correction
+    await post('/upload', { ...upload, total: 50000 });
+    await logIn();
+    await waitForSync();
+    await post('/disconnect');
+
+    const receipts = (await post('/receipts')).body.data;
+    expect(receipts).toHaveLength(1);
+    expect(receipts[0]).toMatchObject({
+      id: receiptId,
+      store: 'Zalando',
+      total: 50000,
+      attachment: { name: 'order.pdf', type: 'application/pdf' },
+    });
+    expect((await post('/attachment', { receiptId })).body.data).toEqual({
+      content,
+    });
+
+    await post('/upload-delete', { receiptId });
+    expect((await post('/receipts')).body.data).toEqual([]);
+    expect((await post('/attachment', { receiptId })).body.reason).toBe(
+      'receipt-not-found',
+    );
+  });
+
+  it.each([
+    [
+      { content: Buffer.from('<script>').toString('base64') },
+      'receipt-file-type',
+    ],
+    [{ date: '2026-02-30' }, 'receipt-invalid'],
+    [{ total: 1.5 }, 'receipt-invalid'],
+    [{ store: ' ' }, 'receipt-invalid'],
+  ])('refuses the upload %j', async (changes, reason) => {
+    const response = await post('/upload', {
+      store: 'Zalando',
+      date: '2026-12-24',
+      total: 49400,
+      fileName: 'order.pdf',
+      content: Buffer.from('%PDF-1.4').toString('base64'),
+      ...changes,
+    });
+    expect(response.status).toBe(400);
+    expect(response.body.reason).toBe(reason);
+  });
+
   it('requires a session', async () => {
     const res = await post('/receipts', {}, 'invalid');
     expect(res.status).toBe(401);

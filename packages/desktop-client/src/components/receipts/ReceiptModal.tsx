@@ -14,6 +14,7 @@ import type { Modal as ModalType } from '#modals/modalsSlice';
 
 import { useFormatCount } from './DetailRow';
 import { ReceiptAmount } from './ReceiptAmount';
+import { ReceiptAttachment } from './ReceiptAttachment';
 import { useReceipts } from './useReceipts';
 import { getWarrantyId } from './warranties';
 import { WarrantyButton } from './WarrantyButton';
@@ -109,6 +110,12 @@ export function ReceiptModal({ receiptId }: ReceiptModalProps) {
                   currency={receipt.currency}
                 />
               </View>
+              {receipt.attachment && (
+                <ReceiptAttachment
+                  receipt={receipt}
+                  attachment={receipt.attachment}
+                />
+              )}
             </View>
           )}
         </>

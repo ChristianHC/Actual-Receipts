@@ -24,6 +24,9 @@ try {
     if ($LASTEXITCODE) { throw 'The server build failed' }
   }
 
+  # The type check writes its own files into the server build, which would break the image
+  if (Test-Path packages/sync-server/build/src) { throw 'The server build was overwritten by the type check. Run this again without -SkipBuild.' }
+
   if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
   New-Item -ItemType Directory $staging | Out-Null
   Copy-Item packages/desktop-client/build "$staging/web" -Recurse

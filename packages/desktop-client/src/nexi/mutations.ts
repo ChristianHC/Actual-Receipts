@@ -2,6 +2,7 @@ import { send } from '@actual-app/core/platform/client/connection';
 import type {
   NexiAnnotations,
   NexiWarranty,
+  ReceiptUpload,
 } from '@actual-app/core/types/models';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -66,6 +67,39 @@ export function useNexiDisconnectMutation() {
         queryKey: nexiQueries.status().queryKey,
       });
     },
+  });
+}
+
+function useInvalidateReceipts() {
+  const queryClient = useQueryClient();
+  return async () => {
+    // The number of receipts in the status decides whether they are loaded
+    await queryClient.invalidateQueries({
+      queryKey: nexiQueries.status().queryKey,
+    });
+    await queryClient.invalidateQueries({
+      queryKey: [...nexiQueries.all(), 'receipts'],
+    });
+  };
+}
+
+export function useReceiptUploadMutation() {
+  const invalidateReceipts = useInvalidateReceipts();
+
+  return useMutation({
+    mutationFn: async (upload: ReceiptUpload) =>
+      unwrapNexiResult(await send('nexi-receipt-upload', upload)),
+    onSuccess: invalidateReceipts,
+  });
+}
+
+export function useReceiptDeleteMutation() {
+  const invalidateReceipts = useInvalidateReceipts();
+
+  return useMutation({
+    mutationFn: async (receiptId: string) =>
+      unwrapNexiResult(await send('nexi-receipt-delete', { receiptId })),
+    onSuccess: invalidateReceipts,
   });
 }
 

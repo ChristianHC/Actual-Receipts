@@ -90,6 +90,7 @@ import { UnmigrateBudgetAutomationsModal } from './modals/UnmigrateBudgetAutomat
 import { CategoryLearning } from './payees/CategoryLearning';
 import { PurchasedItemModal } from './receipts/PurchasedItemModal';
 import { ReceiptModal } from './receipts/ReceiptModal';
+import { UploadReceiptsModal } from './receipts/UploadReceiptsModal';
 import { DiscoverSchedules } from './schedules/DiscoverSchedules';
 import { PostsOfflineNotification } from './schedules/PostsOfflineNotification';
 import { ScheduleEditModal } from './schedules/ScheduleEditModal';
@@ -179,6 +180,9 @@ export function Modals() {
 
         case 'nexi-receipt':
           return <ReceiptModal key={key} {...modal.options} />;
+
+        case 'upload-receipts':
+          return <UploadReceiptsModal key={key} />;
 
         case 'nexi-item':
           return <PurchasedItemModal key={key} {...modal.options} />;

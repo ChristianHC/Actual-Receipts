@@ -644,6 +644,9 @@ export type Modal =
       };
     }
   | {
+      name: 'upload-receipts';
+    }
+  | {
       name: 'nexi-item';
       options: {
         itemId: string;

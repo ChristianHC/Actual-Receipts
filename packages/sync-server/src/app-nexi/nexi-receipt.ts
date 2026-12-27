@@ -14,6 +14,8 @@ export type NexiReceipt = {
   currency: string | null;
   total: number;
   lines: NexiReceiptLine[];
+  /** Only for receipts uploaded by the user */
+  attachment?: { name: string; type: string };
 };
 
 type RawReceipt = {

@@ -54,6 +54,16 @@ export const nexiQueries = {
       retry: false,
     });
   },
+  /** The content of an uploaded file, as base64 */
+  attachment: (receiptId: string) =>
+    queryOptions<string>({
+      queryKey: [...nexiQueries.all(), 'attachment', receiptId],
+      queryFn: async () =>
+        unwrapNexiResult(await send('nexi-attachment-get', { receiptId }))
+          .content,
+      staleTime: Infinity,
+      retry: false,
+    }),
   annotations: (status: NexiStatus | undefined) =>
     queryOptions<NexiAnnotations>({
       queryKey: [...nexiQueries.all(), 'annotations', status?.identifier],

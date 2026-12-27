@@ -18,16 +18,21 @@ import type { NexiTokens } from './nexi-api';
 import {
   countReceipts,
   getAnnotations,
+  getAttachment,
   getConnection,
   getReceipts,
   hasReceiptLine,
   removeConnection,
+  removeUpload,
   removeWarranty,
   saveConnection,
   saveItemType,
+  saveUpload,
   saveWarranty,
+  UPLOAD_ID_PREFIX,
 } from './nexi-store';
 import { cancelSync, getSyncState, startSync } from './nexi-sync';
+import { parseUpload } from './upload';
 
 const MAX_NAME_LENGTH = 500;
 const MAX_WARRANTY_YEARS = 50;
@@ -217,6 +222,40 @@ app.post('/warranty', (req, res) => {
     });
   }
   res.send({ status: 'ok', data: getAnnotations(fileId) });
+});
+
+app.post('/upload', (req, res) => {
+  const { fileId } = res.locals;
+  const upload = parseUpload(req.body || {});
+  if ('error' in upload) {
+    sendInvalidRequest(res, upload.error);
+    return;
+  }
+  saveUpload(fileId, upload.receipt, upload.content);
+  res.send({ status: 'ok', data: { id: upload.receipt.id } });
+});
+
+app.post('/attachment', (req, res) => {
+  const { receiptId } = req.body || {};
+  const content = isName(receiptId)
+    ? getAttachment(res.locals.fileId, receiptId)
+    : null;
+  if (content === null) {
+    sendInvalidRequest(res, 'receipt-not-found');
+    return;
+  }
+  res.send({ status: 'ok', data: { content } });
+});
+
+app.post('/upload-delete', (req, res) => {
+  const { receiptId } = req.body || {};
+  // A receipt from Nexi would only come back with the next sync
+  if (!isName(receiptId) || !receiptId.startsWith(UPLOAD_ID_PREFIX)) {
+    sendInvalidRequest(res, 'receipt-not-found');
+    return;
+  }
+  removeUpload(res.locals.fileId, receiptId);
+  res.send({ status: 'ok', data: {} });
 });
 
 app.post('/disconnect', (_req, res) => {

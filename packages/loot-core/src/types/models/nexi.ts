@@ -14,6 +14,18 @@ export type NexiReceipt = {
   currency: string | null;
   total: number;
   lines: NexiReceiptLine[];
+  /** Only for receipts uploaded by the user */
+  attachment?: { name: string; type: string };
+};
+
+export type ReceiptUpload = {
+  store: string;
+  date: string;
+  /** In cents, negative for a refund */
+  total: number;
+  fileName: string;
+  /** Base64 */
+  content: string;
 };
 
 export type NexiMatchedTransaction = {

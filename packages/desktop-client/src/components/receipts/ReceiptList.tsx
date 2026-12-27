@@ -18,6 +18,8 @@ import { Link } from '#components/common/Link';
 import { Field, Table } from '#components/table';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useLocale } from '#hooks/useLocale';
+import { pushModal } from '#modals/modalsSlice';
+import { useDispatch } from '#redux';
 
 import { ReceiptCount } from './Counts';
 import { DetailRow } from './DetailRow';
@@ -56,6 +58,7 @@ export function ReceiptList({
   isLoading,
 }: ReceiptListProps) {
   const { t } = useTranslation();
+  const dispatch = useDispatch();
   const { isNarrowWidth } = useResponsive();
   const locale = useLocale();
   const dateFormat = useDateFormat() || 'MM/dd/yyyy';
@@ -219,7 +222,17 @@ export function ReceiptList({
             isExpanded={isExpanded}
             height={isNarrowWidth ? NARROW_ROW_HEIGHT : undefined}
             onToggle={() =>
-              setToggled({ ...toggled, [receipt.id]: !isExpanded })
+              // An uploaded receipt has a file instead of lines
+              receipt.attachment
+                ? dispatch(
+                    pushModal({
+                      modal: {
+                        name: 'nexi-receipt',
+                        options: { receiptId: receipt.id },
+                      },
+                    }),
+                  )
+                : setToggled({ ...toggled, [receipt.id]: !isExpanded })
             }
           >
             {isNarrowWidth ? (

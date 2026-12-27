@@ -21,6 +21,9 @@ export type NexiWarranty = {
   isReminderDismissed: boolean;
 };
 
+/** Uploaded receipts are told apart from those of Nexi by their id */
+export const UPLOAD_ID_PREFIX = 'upload-';
+
 let db: WrappedDatabase | null = null;
 
 // Kept in its own database rather than in account.sqlite: the server refuses to
@@ -57,6 +60,12 @@ function getDb() {
         years INTEGER NOT NULL,
         reminder_dismissed INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY (file_id, receipt_id, line)
+      );
+      CREATE TABLE IF NOT EXISTS attachments (
+        file_id TEXT NOT NULL,
+        receipt_id TEXT NOT NULL,
+        content TEXT NOT NULL,
+        PRIMARY KEY (file_id, receipt_id)
       );
     `);
   }
@@ -116,9 +125,13 @@ export function setLastSyncedAt(fileId: string, timestamp: number) {
   );
 }
 
+/** Uploaded receipts don't come from Nexi, so those are kept */
 export function removeConnection(fileId: string) {
   getDb().mutate('DELETE FROM connections WHERE file_id = ?', [fileId]);
-  getDb().mutate('DELETE FROM receipts WHERE file_id = ?', [fileId]);
+  getDb().mutate(
+    'DELETE FROM receipts WHERE file_id = ? AND receipt_id NOT LIKE ?',
+    [fileId, `${UPLOAD_ID_PREFIX}%`],
+  );
   getDb().mutate('DELETE FROM item_types WHERE file_id = ?', [fileId]);
   getDb().mutate('DELETE FROM warranties WHERE file_id = ?', [fileId]);
 }
@@ -245,4 +258,43 @@ export function saveReceipt(fileId: string, receipt: NexiReceipt) {
       JSON.stringify(receipt),
     ],
   );
+}
+
+export function saveUpload(
+  fileId: string,
+  receipt: NexiReceipt,
+  /** Base64 */
+  content: string,
+) {
+  getDb().transaction(() => {
+    saveReceipt(fileId, receipt);
+    getDb().mutate(
+      `INSERT OR REPLACE INTO attachments (file_id, receipt_id, content)
+       VALUES (?, ?, ?)`,
+      [fileId, receipt.id, content],
+    );
+  });
+}
+
+export function getAttachment(
+  fileId: string,
+  receiptId: string,
+): string | null {
+  return (
+    getDb().first<{ content: string }>(
+      'SELECT content FROM attachments WHERE file_id = ? AND receipt_id = ?',
+      [fileId, receiptId],
+    )?.content ?? null
+  );
+}
+
+export function removeUpload(fileId: string, receiptId: string) {
+  getDb().transaction(() => {
+    for (const table of ['receipts', 'attachments']) {
+      getDb().mutate(
+        `DELETE FROM ${table} WHERE file_id = ? AND receipt_id = ?`,
+        [fileId, receiptId],
+      );
+    }
+  });
 }

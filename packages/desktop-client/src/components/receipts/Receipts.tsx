@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
-import { ButtonWithLoading } from '@actual-app/components/button';
+import { Button, ButtonWithLoading } from '@actual-app/components/button';
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
 import { ModeButton } from '@actual-app/components/mode-button';
@@ -84,7 +84,10 @@ export function Receipts() {
           status.isConnected || status.receiptCount > 0 ? (
             <ConnectedReceipts status={status} />
           ) : (
-            <NexiLogin initialIdentifier={status.identifier} />
+            <View style={{ gap: spacing.lg, alignItems: 'center' }}>
+              <NexiLogin initialIdentifier={status.identifier} />
+              <UploadButton />
+            </View>
           )
         ) : error ? (
           <View style={{ gap: spacing.md, alignItems: 'flex-start' }}>
@@ -103,6 +106,19 @@ export function Receipts() {
         )}
       </View>
     </Page>
+  );
+}
+
+function UploadButton() {
+  const dispatch = useDispatch();
+  return (
+    <Button
+      onPress={() =>
+        dispatch(pushModal({ modal: { name: 'upload-receipts' } }))
+      }
+    >
+      <Trans>Upload receipts</Trans>
+    </Button>
   );
 }
 
@@ -163,7 +179,7 @@ function ConnectedReceipts({ status }: { status: NexiStatus }) {
           name: 'confirm-delete',
           options: {
             message: t(
-              'Disconnect Nexi? The login, all downloaded receipts, your warranties and the item types you chose are removed from your Actual server. The receipts stay in the Nexi app, and your transactions are not changed.',
+              'Disconnect Nexi? The login, all downloaded receipts, your warranties and the item types you chose are removed from your Actual server. The receipts stay in the Nexi app, and the receipts you uploaded and your transactions are not changed.',
             ),
             onConfirm: () => disconnect.mutate(),
           },
@@ -230,6 +246,7 @@ function ConnectedReceipts({ status }: { status: NexiStatus }) {
               <Trans>Sync now</Trans>
             </ButtonWithLoading>
           )}
+          <UploadButton />
           {isNarrowWidth ? (
             <Select<ReceiptsView>
               value={view}
@@ -261,10 +278,13 @@ function ConnectedReceipts({ status }: { status: NexiStatus }) {
         />
       }
       menu={
-        <PageMenuButton<'disconnect'>
-          items={[{ name: 'disconnect', text: t('Disconnect Nexi') }]}
-          onMenuSelect={onDisconnect}
-        />
+        // Without a login, there are only uploaded receipts
+        status.identifier !== null && (
+          <PageMenuButton<'disconnect'>
+            items={[{ name: 'disconnect', text: t('Disconnect Nexi') }]}
+            onMenuSelect={onDisconnect}
+          />
+        )
       }
     >
       {isNarrowWidth && filters && (
@@ -274,7 +294,9 @@ function ConnectedReceipts({ status }: { status: NexiStatus }) {
       )}
       {!status.isConnected && (
         <View style={{ gap: spacing.md, flexShrink: 0 }}>
-          <Warning>{getErrorMessage('nexi-session-expired')}</Warning>
+          {status.identifier !== null && (
+            <Warning>{getErrorMessage('nexi-session-expired')}</Warning>
+          )}
           <NexiLogin initialIdentifier={status.identifier} />
         </View>
       )}

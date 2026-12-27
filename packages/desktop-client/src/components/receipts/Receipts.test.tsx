@@ -9,7 +9,7 @@ import type {
   NexiStatus,
   NexiWarranty,
 } from '@actual-app/core/types/models';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { Modals } from '#components/Modals';
@@ -162,6 +162,56 @@ describe('Receipts', () => {
 
     await userEvent.click(screen.getByText('Netto'));
     expect(screen.queryByText('SKYR')).not.toBeInTheDocument();
+  });
+
+  it('uploads a file with the details from its name', async () => {
+    const upload = vi.fn(async () => ({ data: { id: 'upload-1' } }));
+    renderReceipts(connected, { 'nexi-receipt-upload': upload });
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Upload receipts' }),
+    );
+    await userEvent.upload(await screen.findByLabelText('Receipt files'), [
+      new File(['%PDF-'], '2026-12-24 Zalando 494,00.pdf'),
+      new File(['%PDF-'], 'scan.pdf'),
+    ]);
+    const button = screen.getByRole('button', { name: 'Upload' });
+    expect(button).toBeDisabled();
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Remove' })[1]);
+    await userEvent.click(button);
+    await waitFor(() =>
+      expect(upload).toHaveBeenCalledExactlyOnceWith({
+        store: 'Zalando',
+        date: '2026-12-24',
+        total: 49400,
+        fileName: '2026-12-24 Zalando 494,00.pdf',
+        content: btoa('%PDF-'),
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByLabelText('Receipt files')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('opens the file of an uploaded receipt', async () => {
+    renderReceipts(connected, {
+      'nexi-receipts-get': async () => ({
+        data: [
+          {
+            ...receipts[1],
+            id: 'upload-1',
+            lines: [],
+            attachment: { name: 'order.pdf', type: 'application/pdf' },
+          },
+        ],
+      }),
+      'nexi-attachment-get': async () => ({ data: { content: btoa('%PDF-') } }),
+    });
+
+    await userEvent.click(await screen.findByText('Matas'));
+    const button = await screen.findByRole('button', { name: 'Open file' });
+    await waitFor(() => expect(button).toBeEnabled());
   });
 
   it('opens the receipts that contain the searched item', async () => {

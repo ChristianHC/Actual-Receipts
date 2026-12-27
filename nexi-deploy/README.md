@@ -96,12 +96,18 @@ the page while it runs. After that, **Sync now** only fetches new ones.
 - **Warranties** keeps track of larger purchases. A reminder appears in Actual,
   when you open it, once a warranty has 30 days left. The length starts at two
   years and can be changed.
+- **Upload receipts** adds receipts that aren't in Nexi, such as invoices from an
+  email: PDF, JPEG, PNG or WebP, up to 10 MB each. A receipt is linked to the
+  transaction with the same amount. File names like `2026-12-24 Zalando 494.00.pdf`
+  fill in the date, store and total, so many files can be uploaded at once. Click an
+  uploaded receipt to open or delete the file.
 
 ## Where the data is
 
 Receipts, the Nexi login tokens, your item types and your warranties are in `server-files/nexi.sqlite` in the data
 folder. They are not encrypted, so treat backups of that folder accordingly.
-**Disconnect Nexi** in the page menu deletes them all. Nothing is written to the
+**Disconnect Nexi** in the page menu deletes them all, except the receipts you
+uploaded, which are in the same file. Nothing is written to the
 budget or to Actual's own databases.
 
 ## Go back

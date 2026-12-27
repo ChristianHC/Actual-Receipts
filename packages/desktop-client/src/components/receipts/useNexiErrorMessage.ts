@@ -29,6 +29,14 @@ export function useNexiErrorMessage() {
         return t(
           'Nexi sent an answer that Actual does not understand. The service may have changed.',
         );
+      case 'receipt-file-type':
+        return t('Only PDF, JPEG, PNG and WebP files can be uploaded.');
+      case 'receipt-too-large':
+        return t('The file is larger than 10 MB.');
+      case 'receipt-invalid':
+        return t('Check the store, date and total.');
+      case 'receipt-not-found':
+        return t('The file is no longer on your Actual server.');
       case 'network-failure':
       case 'no-server':
         return t('The Actual server could not be reached.');
