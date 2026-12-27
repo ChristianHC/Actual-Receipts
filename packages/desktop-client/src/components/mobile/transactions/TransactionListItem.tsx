@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
 import { SvgSplit } from '@actual-app/components/icons/v0';
+import { SvgShoppingCart } from '@actual-app/components/icons/v1';
 import {
   SvgArrowsSynchronize,
   SvgCalendar3,
@@ -32,6 +33,7 @@ import {
 
 import { makeAmountFullStyle } from '#components/budget/util';
 import { TransferDirectionIcon } from '#components/common/TransferDirectionIcon';
+import { useTransactionReceipt } from '#components/receipts/ReceiptsProvider';
 import { useAccount } from '#hooks/useAccount';
 import { useCachedSchedules } from '#hooks/useCachedSchedules';
 import { useCategories } from '#hooks/useCategories';
@@ -422,6 +424,7 @@ function PayeeIcons({ transaction, transferAccount }: PayeeIconsProps) {
   const { id, schedule: scheduleId } = transaction;
   const { isLoading: isSchedulesLoading, schedules = [] } =
     useCachedSchedules();
+  const receipt = useTransactionReceipt(id);
   const isPreview = isPreviewId(id);
   const schedule = schedules.find(s => s.id === scheduleId);
   const isScheduleRecurring =
@@ -436,6 +439,9 @@ function PayeeIcons({ transaction, transferAccount }: PayeeIconsProps) {
 
   return (
     <>
+      {receipt && (
+        <SvgShoppingCart style={getScheduleIconStyle({ isPreview })} />
+      )}
       {schedule &&
         (isScheduleRecurring ? (
           <SvgArrowsSynchronize style={getScheduleIconStyle({ isPreview })} />

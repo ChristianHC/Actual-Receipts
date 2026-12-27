@@ -27,7 +27,7 @@ export function useSidebarMenu() {
   const isUsingServer = syncServerStatus !== 'no-server' || isTestEnv;
 
   const isItemAvailable = (id: SidebarMenuItemId) =>
-    id !== 'bank-sync' || isUsingServer;
+    (id !== 'bank-sync' && id !== 'receipts') || isUsingServer;
 
   const items = parseSidebarMenuItems(itemsPref);
   const availableItems = items.filter(item => isItemAvailable(item.id));

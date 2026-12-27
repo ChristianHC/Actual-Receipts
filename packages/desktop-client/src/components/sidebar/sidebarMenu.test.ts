@@ -12,6 +12,7 @@ describe('parseSidebarMenuItems', () => {
     expect(parseSidebarMenuItems(undefined)).toEqual([
       { id: 'budget', hidden: false },
       { id: 'reports', hidden: false },
+      { id: 'receipts', hidden: false },
       { id: 'schedules', hidden: false },
       { id: 'payees', hidden: true },
       { id: 'tags', hidden: true },
@@ -31,6 +32,7 @@ describe('parseSidebarMenuItems', () => {
       { id: 'payees', hidden: false },
       { id: 'budget', hidden: false },
       { id: 'reports', hidden: false },
+      { id: 'receipts', hidden: false },
       { id: 'schedules', hidden: true },
       { id: 'tags', hidden: true },
       { id: 'rules', hidden: false },
@@ -53,7 +55,7 @@ describe('parseSidebarMenuItems', () => {
     expect(items.filter(item => item.id === 'reports')).toEqual([
       { id: 'reports', hidden: false },
     ]);
-    expect(items).toHaveLength(7);
+    expect(items).toHaveLength(8);
   });
 
   it('inserts missing pages at their default position', () => {
@@ -66,6 +68,7 @@ describe('parseSidebarMenuItems', () => {
 
     expect(items.map(item => item.id)).toEqual([
       'reports',
+      'receipts',
       'schedules',
       'budget',
       'payees',
@@ -116,18 +119,18 @@ describe('moveSidebarMenuItem', () => {
 
   it('moves a page before the target', () => {
     expect(
-      moveSidebarMenuItem(items, 'schedules', 'budget', 'before').map(
+      moveSidebarMenuItem(items, 'receipts', 'budget', 'before').map(
         item => item.id,
       ),
-    ).toEqual(['schedules', 'budget', 'reports']);
+    ).toEqual(['receipts', 'budget', 'reports']);
   });
 
   it('moves a page after the target', () => {
     expect(
-      moveSidebarMenuItem(items, 'budget', 'schedules', 'after').map(
+      moveSidebarMenuItem(items, 'budget', 'receipts', 'after').map(
         item => item.id,
       ),
-    ).toEqual(['reports', 'schedules', 'budget']);
+    ).toEqual(['reports', 'receipts', 'budget']);
   });
 
   it('leaves the order alone for an unknown target', () => {

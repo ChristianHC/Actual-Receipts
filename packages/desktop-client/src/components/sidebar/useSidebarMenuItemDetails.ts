@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   SvgLibrary,
   SvgReports,
+  SvgShoppingCart,
   SvgTag,
   SvgTuning,
   SvgUserGroup,
@@ -29,6 +30,7 @@ export function useSidebarMenuItemDetails(): Record<
   return {
     budget: { title: t('Budget'), Icon: SvgWallet },
     reports: { title: t('Reports'), Icon: SvgReports },
+    receipts: { title: t('Receipts'), Icon: SvgShoppingCart },
     schedules: { title: t('Schedules'), Icon: SvgCalendar3 },
     payees: { title: t('Payees'), Icon: SvgUserGroup },
     tags: { title: t('Tags'), Icon: SvgTag },

@@ -10,6 +10,7 @@ import {
   SvgCog,
   SvgPiggyBank,
   SvgReports,
+  SvgShoppingCart,
   SvgWallet,
 } from '@actual-app/components/icons/v1';
 import { SvgCalendar3 } from '@actual-app/components/icons/v2';
@@ -20,10 +21,10 @@ import { useDrag } from '@use-gesture/react';
 
 import { useIsTestEnv } from '#hooks/useIsTestEnv';
 import { useScrollListener } from '#hooks/useScrollListener';
+import { useSidebarMenu } from '#hooks/useSidebarMenu';
 import { setNotificationInset } from '#notifications/notificationsSlice';
 import { useDispatch } from '#redux';
 
-const COLUMN_COUNT = 3;
 const ROW_COUNT = 2;
 const PILL_HEIGHT = 15;
 const ROW_HEIGHT = 70;
@@ -44,11 +45,16 @@ export function MobileNavTabs() {
     'default',
   );
 
+  const { isItemAvailable } = useSidebarMenu();
+  const hasReceipts = isItemAvailable('receipts');
+  // Seven tabs need a fourth column to still fit in two rows
+  const columnCount = hasReceipts ? 4 : 3;
+
   const navTabStyle = {
-    flex: `1 1 ${100 / COLUMN_COUNT}%`,
+    flex: `1 1 ${100 / columnCount}%`,
     height: ROW_HEIGHT,
-    padding: 10,
-    maxWidth: `${100 / COLUMN_COUNT}%`,
+    padding: hasReceipts ? '10px 4px' : 10,
+    maxWidth: `${100 / columnCount}%`,
   };
 
   const [{ y }, api] = useSpring(() => ({ from: { y: OPEN_DEFAULT_Y } }), []);
@@ -147,6 +153,16 @@ export function MobileNavTabs() {
       style: navTabStyle,
       Icon: SvgReports,
     },
+    ...(hasReceipts
+      ? [
+          {
+            name: t('Receipts'),
+            path: '/receipts',
+            style: navTabStyle,
+            Icon: SvgShoppingCart,
+          },
+        ]
+      : []),
     {
       name: t('Schedules'),
       path: '/schedules',

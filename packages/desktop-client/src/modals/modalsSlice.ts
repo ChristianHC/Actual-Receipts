@@ -638,6 +638,18 @@ export type Modal =
       };
     }
   | {
+      name: 'nexi-receipt';
+      options: {
+        receiptId: string;
+      };
+    }
+  | {
+      name: 'nexi-item';
+      options: {
+        itemId: string;
+      };
+    }
+  | {
       name: 'copy-widget-to-dashboard';
       options: {
         onSelect: (dashboardId: string) => void;

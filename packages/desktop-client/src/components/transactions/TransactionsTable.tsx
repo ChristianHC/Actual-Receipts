@@ -29,6 +29,7 @@ import {
   SvgArrowDown,
   SvgArrowUp,
   SvgCheveronDown,
+  SvgShoppingCart,
 } from '@actual-app/components/icons/v1';
 import {
   SvgAlertTriangle,
@@ -88,6 +89,7 @@ import { CategoryAutocomplete } from '#components/autocomplete/CategoryAutocompl
 import { PayeeAutocomplete } from '#components/autocomplete/PayeeAutocomplete';
 import { TagAutocomplete } from '#components/autocomplete/TagAutocomplete';
 import { TransferDirectionIcon } from '#components/common/TransferDirectionIcon';
+import { useTransactionReceipt } from '#components/receipts/ReceiptsProvider';
 import { getStatusProps } from '#components/schedules/StatusBadge';
 import type { StatusTypes } from '#components/schedules/StatusBadge';
 import { DateSelect } from '#components/select/DateSelect';
@@ -923,6 +925,8 @@ function PayeeIcons({
   onNavigateToSchedule,
 }: PayeeIconsProps) {
   const { t } = useTranslation();
+  const dispatch = useDispatch();
+  const receipt = useTransactionReceipt(transaction.id);
 
   const scheduleId = transaction.schedule;
   const { isLoading, schedules = [] } = useCachedSchedules();
@@ -933,8 +937,8 @@ function PayeeIcons({
 
   const schedule = scheduleId ? schedules.find(s => s.id === scheduleId) : null;
 
-  if (schedule == null && transferAccount == null) {
-    // Neither a valid scheduled transaction nor a transfer.
+  if (schedule == null && transferAccount == null && !receipt) {
+    // Nothing to show an icon for.
     return null;
   }
 
@@ -947,6 +951,26 @@ function PayeeIcons({
 
   return (
     <>
+      {receipt && (
+        <Button
+          variant="bare"
+          data-testid="receipt-icon"
+          aria-label={t('See receipt')}
+          style={payeeIconButtonStyle}
+          onPress={() =>
+            dispatch(
+              pushModal({
+                modal: {
+                  name: 'nexi-receipt',
+                  options: { receiptId: receipt.id },
+                },
+              }),
+            )
+          }
+        >
+          <SvgShoppingCart style={scheduleIconStyle} />
+        </Button>
+      )}
       {schedule && (
         <Button
           variant="bare"

@@ -20,6 +20,7 @@ import {
   SvgCheveronDown,
   SvgLocation,
   SvgPiggyBank,
+  SvgShoppingCart,
   SvgTag,
   SvgTrash,
   SvgUser,
@@ -82,6 +83,7 @@ import {
 } from '#components/mobile/MobileForms';
 import { getPrettyPayee } from '#components/mobile/utils';
 import { MobilePageHeader, Page } from '#components/Page';
+import { useTransactionReceipt } from '#components/receipts/ReceiptsProvider';
 import {
   propagateRuleChangeToSubtransactions,
   transactionForRulesFromList,
@@ -676,6 +678,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     }, []);
 
     const [transaction, ...childTransactions] = transactions;
+    const receipt = useTransactionReceipt(transaction.id);
 
     const isFuture =
       unserializedTransactions.length > 0 &&
@@ -1548,6 +1551,31 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             />
             <NoteTagAutocomplete inputRef={noteRef} />
           </View>
+
+          {receipt && (
+            <View style={{ alignItems: 'center' }}>
+              <Button
+                style={{ height: 40, marginTop: 20 }}
+                onPress={() =>
+                  dispatch(
+                    pushModal({
+                      modal: {
+                        name: 'nexi-receipt',
+                        options: { receiptId: receipt.id },
+                      },
+                    }),
+                  )
+                }
+              >
+                <SvgShoppingCart
+                  width={15}
+                  height={15}
+                  style={{ marginRight: 6 }}
+                />
+                <Trans>See receipt</Trans>
+              </Button>
+            </View>
+          )}
 
           {!isAdding && (
             <View style={{ alignItems: 'center' }}>

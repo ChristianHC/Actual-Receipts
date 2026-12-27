@@ -27,6 +27,7 @@ import { app as forecastApp } from './forecast/app';
 import { app as formulasApp } from './formulas/app';
 import { app } from './main-app';
 import { mutator, runHandler } from './mutators';
+import { app as nexiApp } from './nexi/app';
 import { app as notesApp } from './notes/app';
 import { app as payeesApp } from './payees/app';
 import { get } from './post';
@@ -155,6 +156,7 @@ app.combine(
   encryptionApp,
   tagsApp,
   storageApp,
+  nexiApp,
 );
 
 export function getDefaultDocumentDir() {
